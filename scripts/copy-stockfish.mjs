@@ -2,6 +2,13 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+// adapter-bun needs Bun 1.4+; fail early with a clear message (package.json engines is not enforced).
+const [major, minor] = (globalThis.Bun?.version ?? '0.0').split('.').map(Number);
+if (major < 1 || (major === 1 && minor < 4)) {
+	console.error(`[chess-analyzer] Bun 1.4+ required, found ${globalThis.Bun?.version ?? 'none (use bun install)'}`);
+	process.exit(1);
+}
+
 const root = 'node_modules/stockfish';
 const out = 'static/stockfish';
 

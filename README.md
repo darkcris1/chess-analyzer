@@ -21,27 +21,40 @@ If it helps you, please [star the repo](https://github.com/darkcris1/chess-analy
 
 ## Quick start
 
-Needs Node 22+.
+Needs [Bun](https://bun.sh) 1.4+.
 
 ```sh
 git clone https://github.com/darkcris1/chess-analyzer.git
 cd chess-analyzer
-npm install      # also copies Stockfish into static/stockfish/
-npm run dev      # http://localhost:5173
+bun install      # also copies Stockfish into static/stockfish/
+bun run dev      # http://localhost:5173
 ```
 
 Other scripts:
 
 ```sh
-npm run test     # unit tests (vitest)
-npm run check    # type check (svelte-check)
-npm run build    # production build (adapter-auto: Vercel, Netlify, Node...)
-npm run openings # rebuild static/openings.json from lichess chess-openings
+bun run test     # unit tests (vitest)
+bun run check    # type check (svelte-check)
+bun run build    # production build into build/ (@sveltejs/adapter-bun)
+bun run start    # serve the build: bun ./build (PORT=3000 by default)
+bun run openings # rebuild static/openings.json from lichess chess-openings
 ```
+
+## Deploy
+
+Built with [`@sveltejs/adapter-bun`](https://svelte.dev/docs/kit/adapter-bun). All packages are dev dependencies, so they get bundled and the server needs no `node_modules`:
+
+```sh
+bun install --frozen-lockfile
+bun run build
+PORT=3000 ORIGIN=https://your.domain CHESSCOM_CONTACT=you@example.com bun ./build
+```
+
+Copy `build/` to the server (self-contained, no `node_modules` or `package.json` needed). Behind a reverse proxy, set `PROTOCOL_HEADER=x-forwarded-proto` and `HOST_HEADER=x-forwarded-host` (or `ORIGIN`). Other runtime options: see the adapter docs.
 
 ## Configuration
 
-Env vars, set in the shell or a `.env` file:
+Env vars, set in the shell or a `.env` file (Bun loads `.env` automatically):
 
 | Var | Default | Use |
 | --- | --- | --- |
@@ -76,7 +89,7 @@ Contributor and AI-agent notes: [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
-Issues and PRs welcome. Run `npm run test` and `npm run check` before opening a PR. UI changes must work on Chrome, Firefox, Safari (incl. iOS) and Edge from 320px to 1440px wide.
+Issues and PRs welcome. Run `bun run test` and `bun run check` before opening a PR. UI changes must work on Chrome, Firefox, Safari (incl. iOS) and Edge from 320px to 1440px wide.
 
 ## License
 

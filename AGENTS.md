@@ -4,20 +4,25 @@ Guide for AI coding agents working in this repo. Human docs: `README.md`.
 
 ## What this is
 
-Free game reviewer for Chess.com games. SvelteKit 3 + Svelte 5 runes + TypeScript. Stockfish 17.1 WASM runs in the browser. Server only proxies the Chess.com Published-Data API.
+Free game reviewer for Chess.com games. SvelteKit 3 + Svelte 5 runes + TypeScript, on Bun (`@sveltejs/adapter-bun`). Stockfish 17.1 WASM runs in the browser. Server only proxies the Chess.com Published-Data API.
 
 ## Commands
 
+Package manager and runtime: Bun 1.4+. Use `bun`, not npm/pnpm/yarn. Lockfile: `bun.lock`.
+
 ```sh
-npm install      # postinstall copies Stockfish into static/stockfish/ (gitignored)
-npm run dev      # http://localhost:5173
-npm run test     # vitest, src/**/*.test.ts
-npm run check    # svelte-check, must stay 0 errors 0 warnings
-npm run build
-npm run openings # rebuild static/openings.json (lichess chess-openings, CC0)
+bun install      # postinstall copies Stockfish into static/stockfish/ (gitignored)
+bun run dev      # http://localhost:5173
+bun run test     # vitest, src/**/*.test.ts
+bun run check    # svelte-check, must stay 0 errors 0 warnings
+bun run build    # must run under Bun (script uses bun --bun vite build)
+bun run start    # bun ./build
+bun run openings # rebuild static/openings.json (lichess chess-openings, CC0)
 ```
 
-Run `test` and `check` before saying work is done.
+All packages live in devDependencies on purpose: adapter-bun bundles them, so `bun ./build` needs no node_modules.
+
+Run `bun run test` and `bun run check` before saying work is done.
 
 ## SvelteKit 3 gotchas
 
