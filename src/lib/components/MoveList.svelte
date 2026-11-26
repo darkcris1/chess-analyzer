@@ -1,8 +1,20 @@
 <script lang="ts">
 	import LabelIcon from './LabelIcon.svelte';
 	import type { MoveReview } from '#lib/review/build-review.ts';
+	import { formatSpent } from '#lib/review/clock.ts';
 
-	let { moves, ply, onselect }: { moves: MoveReview[]; ply: number; onselect: (ply: number) => void } = $props();
+	let {
+		moves,
+		times = null,
+		ply,
+		onselect
+	}: {
+		moves: MoveReview[];
+		/** Seconds spent per ply (index = ply - 1), when the PGN has clocks. */
+		times?: number[] | null;
+		ply: number;
+		onselect: (ply: number) => void;
+	} = $props();
 
 	const rows = $derived(
 		Array.from({ length: Math.ceil(moves.length / 2) }, (_, i) => ({ no: i + 1, white: moves[i * 2], black: moves[i * 2 + 1] }))
@@ -25,6 +37,7 @@
 		<button class="move" class:active={m.ply === ply} data-ply={m.ply} onclick={() => onselect(m.ply)}>
 			<LabelIcon label={m.label} size={22} />
 			<span>{m.san}</span>
+			{#if times}<span class="spent" title="Time spent">{formatSpent(times[m.ply - 1])}</span>{/if}
 		</button>
 	{:else}
 		<span></span>
@@ -66,7 +79,20 @@
 		padding-left: 6px;
 	}
 
+	.spent {
+		flex-shrink: 0;
+		margin-left: auto;
+		padding-left: 4px;
+		color: var(--text-muted);
+		font-size: 12px;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+
 	.move {
+		width: 100%;
+		min-width: 0;
+		overflow: hidden;
 		display: flex;
 		align-items: center;
 		gap: 6px;

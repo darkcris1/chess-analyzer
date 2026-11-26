@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Chess, type Move } from 'chess.js';
+	import { BLACK, Chess, WHITE, type Color as Side, type Move } from 'chess.js';
 	import { untrack } from 'svelte';
 	import { cacheGet, cacheSet, storageGet, storageSet } from '#lib/cache.ts';
 	import {
@@ -29,6 +29,7 @@
 	import MoveStrip from './MoveStrip.svelte';
 	import ReviewSummary from './ReviewSummary.svelte';
 	import { isMuted, playMoveSound, setMuted } from '#lib/sound.ts';
+	import { formatClock, LOW_CLOCK_SEC, moveTimes, parseClocks, parseTimeControl, type TimeControl } from '#lib/review/clock.ts';
 
 	let { pgn, cacheKey, player }: { pgn: string; cacheKey?: string; player?: string } = $props();
 
@@ -66,6 +67,9 @@
 	let review = $state.raw<GameReview | null>(null);
 	let headers = $state.raw<Record<string, string>>({});
 	let history = $state.raw<Move[]>([]);
+	// Seconds left after each ply (from [%clk] comments); null when the PGN has none.
+	let clocks = $state.raw<number[] | null>(null);
+	let timeControl = $state.raw<TimeControl | null>(null);
 	let ply = $state(0);
 	let tab = $state<PanelTab>(PANEL_TAB.SUMMARY);
 	let variation = $state.raw<Variation | null>(null);
@@ -108,6 +112,8 @@
 		}
 		headers = chess.getHeaders();
 		history = moves;
+		clocks = parseClocks(p, moves.length);
+		timeControl = parseTimeControl(headers.TimeControl);
 		ply = 0;
 		orientation = player && headers.Black?.toLowerCase() === player.toLowerCase() ? COLOR.BLACK : COLOR.WHITE;
 
@@ -299,9 +305,35 @@
 
 	const whiteName = $derived(headers.White ?? 'White');
 	const blackName = $derived(headers.Black ?? 'Black');
+	const spent = $derived(clocks ? moveTimes(clocks, timeControl) : null);
+
+	/** Clock of one side at the shown game ply: its last move's clock, else the starting time. */
+	function clockAt(side: Side, p: number): number | undefined {
+		if (!clocks) return undefined;
+		// Sides alternate, so that side's last move is ply p or p - 1.
+		const k = history[p - 1]?.color === side ? p : p - 1;
+		return k >= 1 ? clocks[k - 1] : timeControl?.base;
+	}
+
+	const toMove = $derived<Side>(
+		viewPly === 0 ? (history[0]?.color ?? WHITE) : history[viewPly - 1].color === WHITE ? BLACK : WHITE
+	);
+
 	const players = $derived({
-		white: { name: whiteName, rating: headers.WhiteElo, acc: review?.accuracy.white },
-		black: { name: blackName, rating: headers.BlackElo, acc: review?.accuracy.black }
+		white: {
+			name: whiteName,
+			rating: headers.WhiteElo,
+			acc: review?.accuracy.white,
+			clock: clockAt(WHITE, viewPly),
+			active: !!clocks && toMove === WHITE
+		},
+		black: {
+			name: blackName,
+			rating: headers.BlackElo,
+			acc: review?.accuracy.black,
+			clock: clockAt(BLACK, viewPly),
+			active: !!clocks && toMove === BLACK
+		}
 	});
 	const top = $derived(orientation === COLOR.WHITE ? players.black : players.white);
 	const bottom = $derived(orientation === COLOR.WHITE ? players.white : players.black);
@@ -355,11 +387,19 @@
 
 <svelte:window onkeydown={onkey} />
 
-{#snippet playerBar(p: { name: string; rating?: string; acc?: number }, cls: string)}
+{#snippet playerBar(
+	p: { name: string; rating?: string; acc?: number; clock?: number; active: boolean },
+	cls: string
+)}
 	<div class="player {cls}">
 		<span class="pname">{p.name}</span>
 		{#if p.rating}<span class="rating">({p.rating})</span>{/if}
-		{#if p.acc !== undefined}<span class="pacc">{p.acc.toFixed(1)}%</span>{/if}
+		<span class="pright">
+			{#if p.acc !== undefined}<span class="pacc" title="Accuracy">{p.acc.toFixed(1)}%</span>{/if}
+			{#if p.clock !== undefined}
+				<span class="clock" class:active={p.active} class:low={p.clock < LOW_CLOCK_SEC} title="Clock">{formatClock(p.clock)}</span>
+			{/if}
+		</span>
 	</div>
 {/snippet}
 
@@ -460,7 +500,7 @@
 					{#if tab === PANEL_TAB.SUMMARY}
 						<ReviewSummary {review} white={whiteName} black={blackName} />
 					{:else}
-						<MoveList moves={review.moves} ply={variation ? -1 : ply} onselect={go} />
+						<MoveList moves={review.moves} times={spent} ply={variation ? -1 : ply} onselect={go} />
 					{/if}
 				{:else}
 					<p class="wait">Review appears when analysis finishes.</p>
@@ -523,7 +563,7 @@
 
 	.player {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		gap: 6px;
 		min-height: 24px;
 		min-width: 0;
@@ -540,8 +580,35 @@
 		color: var(--text-muted);
 	}
 
-	.pacc {
+	.pright {
 		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-shrink: 0;
+	}
+
+	.clock {
+		min-width: 64px;
+		padding: 2px 8px;
+		border-radius: 4px;
+		background: var(--bg-raised);
+		color: var(--text-muted);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+
+	.clock.active {
+		background: #f0f0f0;
+		color: #262421;
+	}
+
+	.clock.low {
+		color: var(--danger);
+	}
+
+	.pacc {
 		font-weight: 700;
 		background: var(--bg-raised);
 		padding: 2px 8px;
