@@ -26,6 +26,8 @@ export class ChessComError extends Error {
 
 type Fetch = typeof fetch;
 
+const ARCHIVE_PREFIX = 'https://api.chess.com/pub/player/';
+
 // chess.com asks API clients to say who they are and how to reach them.
 const USER_AGENT = CHESSCOM_CONTACT ? `${CHESSCOM_USER_AGENT} (${CHESSCOM_CONTACT})` : CHESSCOM_USER_AGENT;
 
@@ -40,7 +42,8 @@ async function getJson<T>(fetchFn: Fetch, url: string): Promise<T> {
 function toSummary(g: ApiGame): GameSummary | null {
 	// Skip variants (chess960, bughouse...) and games without PGN.
 	if (g.rules !== 'chess' || !g.pgn) return null;
-	const m = g.url.match(/\/game\/(live|daily)\/(\d+)/);
+	// Anchored: the URL ends up in an <a href>, so never let javascript: or other hosts through.
+	const m = g.url.match(/^https:\/\/www\.chess\.com\/game\/(live|daily)\/(\d+)$/);
 	if (!m) return null;
 	return {
 		id: m[2],
@@ -67,7 +70,8 @@ async function getArchives(fetchFn: Fetch, username: string): Promise<string[]> 
 		fetchFn,
 		`https://api.chess.com/pub/player/${encodeURIComponent(username.toLowerCase())}/games/archives`
 	);
-	return archives.slice().reverse();
+	// Only follow archive URLs on the API host (no SSRF via a tampered response).
+	return archives.filter((u) => u.startsWith(ARCHIVE_PREFIX)).reverse();
 }
 
 /** Newest games first, read from the last 1-2 monthly archives. */

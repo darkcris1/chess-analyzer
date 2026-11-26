@@ -190,45 +190,45 @@
 	}
 
 	/* Coords inside the edge squares, colored opposite to the square. */
-	.board :global(.cg-wrap coords) {
+	.board :global(coords) {
 		opacity: 1;
 		font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 		font-weight: 700;
 		font-size: clamp(9px, 1.9vw, 13px);
 	}
 
-	.board :global(.cg-wrap coords.ranks) {
+	.board :global(coords.ranks) {
 		left: 3px;
 		top: 0;
 		width: auto;
 	}
 
-	.board :global(.cg-wrap coords.ranks coord) {
+	.board :global(coords.ranks coord) {
 		flex: 1 1 0;
 		transform: none;
 		padding-top: 2px;
 	}
 
-	.board :global(.cg-wrap coords.files) {
+	.board :global(coords.files) {
 		left: 0;
 		bottom: 1px;
 		height: auto;
 		text-transform: lowercase;
 	}
 
-	.board :global(.cg-wrap coords.files coord) {
+	.board :global(coords.files coord) {
 		flex: 1 1 0;
 		text-align: right;
 		padding-right: 3px;
 	}
 
-	.board :global(.cg-wrap coords:not(.black) coord:nth-child(odd)),
-	.board :global(.cg-wrap coords.black coord:nth-child(even)) {
+	.board :global(coords:not(.black) coord:nth-child(odd)),
+	.board :global(coords.black coord:nth-child(even)) {
 		color: #ebecd0;
 	}
 
-	.board :global(.cg-wrap coords:not(.black) coord:nth-child(even)),
-	.board :global(.cg-wrap coords.black coord:nth-child(odd)) {
+	.board :global(coords:not(.black) coord:nth-child(even)),
+	.board :global(coords.black coord:nth-child(odd)) {
 		color: #739552;
 	}
 </style>

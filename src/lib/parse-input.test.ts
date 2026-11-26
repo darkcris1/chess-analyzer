@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseInput, routeFor } from './parse-input';
+import { isValidUsername, parseInput, routeFor } from './parse-input';
 
 describe('parseInput', () => {
 	it.each([
@@ -44,4 +44,11 @@ describe('parseInput', () => {
 		expect(routeFor(parseInput('chess.com/game/daily/9'))).toBe('/g/daily/9');
 		expect(routeFor(parseInput('1. e4'))).toBeNull();
 	});
+});
+
+describe('isValidUsername', () => {
+	it.each(['hikaru', 'Magnus_Carlsen', 'a-b-c'])('valid: %s', (n) => expect(isValidUsername(n)).toBe(true));
+	it.each(['ab', 'a/../x', 'bad name', 'x'.repeat(26), 'javascript:alert(1)'])('invalid: %s', (n) =>
+		expect(isValidUsername(n)).toBe(false)
+	);
 });

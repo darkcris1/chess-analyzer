@@ -10,6 +10,8 @@
 	--danger: #fa412d;
 	--radius: 8px;
 	--gutter: 16px;
+	/* viewport-fit=cover: keep content clear of the notch in landscape. */
+	--gutter: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 	color-scheme: dark;
 }
 
@@ -82,4 +84,11 @@ button {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+/* Room for the fixed move nav on the review page (phones). */
+@media (max-width: 899px) {
+	body.has-fixed-nav {
+		padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+	}
 }

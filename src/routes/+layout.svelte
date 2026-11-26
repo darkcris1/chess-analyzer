@@ -119,4 +119,25 @@
 		margin: 0 auto;
 		padding: 16px var(--gutter) 32px;
 	}
+
+	@media (max-width: 699px) {
+		.top {
+			gap: 8px;
+		}
+
+		.search {
+			order: 3;
+			flex-basis: 100%;
+			max-width: none;
+			margin-left: 0;
+		}
+
+		.search + .gh {
+			margin-left: auto;
+		}
+
+		main {
+			padding-top: 8px;
+		}
+	}
 </style>

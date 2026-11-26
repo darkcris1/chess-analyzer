@@ -7,6 +7,11 @@ export type ParsedInput =
 	| { kind: typeof INPUT_KIND.INVALID };
 
 const USERNAME_RE = /^[A-Za-z0-9_-]{3,25}$/;
+
+/** chess.com usernames: 3-25 letters, digits, _ or -. */
+export function isValidUsername(name: string): boolean {
+	return USERNAME_RE.test(name);
+}
 // Paths on chess.com that are not usernames.
 const RESERVED = new Set(['game', 'games', 'analysis', 'play', 'member', 'live', 'daily', 'news', 'puzzles']);
 

@@ -26,6 +26,7 @@
 	import LabelIcon from './LabelIcon.svelte';
 	import MoveExplain from './MoveExplain.svelte';
 	import MoveList from './MoveList.svelte';
+	import MoveStrip from './MoveStrip.svelte';
 	import ReviewSummary from './ReviewSummary.svelte';
 
 	let { pgn, cacheKey, player }: { pgn: string; cacheKey?: string; player?: string } = $props();
@@ -309,6 +310,13 @@
 		}
 	}
 
+	// Phones get a fixed bottom nav bar; the body needs room for it.
+	$effect(() => {
+		if (status === REVIEW_STATUS.ERROR) return;
+		document.body.classList.add('has-fixed-nav');
+		return () => document.body.classList.remove('has-fixed-nav');
+	});
+
 	function setDepth(e: Event) {
 		depth = Number((e.target as HTMLSelectElement).value) as Depth;
 		storageSet(STORAGE_KEY.DEPTH, String(depth));
@@ -317,8 +325,8 @@
 
 <svelte:window onkeydown={onkey} />
 
-{#snippet playerBar(p: { name: string; rating?: string; acc?: number })}
-	<div class="player">
+{#snippet playerBar(p: { name: string; rating?: string; acc?: number }, cls: string)}
+	<div class="player {cls}">
 		<span class="pname">{p.name}</span>
 		{#if p.rating}<span class="rating">({p.rating})</span>{/if}
 		{#if p.acc !== undefined}<span class="pacc">{p.acc.toFixed(1)}%</span>{/if}
@@ -330,7 +338,7 @@
 {:else}
 	<div class="review">
 		<section class="board-col" aria-label="Board">
-			{@render playerBar(top)}
+			{@render playerBar(top, 'p-top')}
 			<div class="board-row">
 				<EvalBar
 					whiteWin={pos ? whiteWin(pos) : 50}
@@ -341,7 +349,7 @@
 					<Board fen={boardFen} {orientation} {lastMove} {arrows} {badge} onmove={review ? playMove : undefined} />
 				</div>
 			</div>
-			{@render playerBar(bottom)}
+			{@render playerBar(bottom, 'p-bottom')}
 
 			<div class="nav">
 				<button onclick={() => go(0)} aria-label="First move">⏮</button>
@@ -376,13 +384,20 @@
 			{/if}
 
 			{#if review}
-				<EvalGraph whiteWins={review.positions.map(whiteWin)} labels={review.moves.map((m) => m.label)} ply={viewPly} onselect={go} />
+				<div class="strip-wrap">
+					<MoveStrip moves={review.moves} ply={variation ? -1 : ply} onselect={go} />
+				</div>
+				<div class="graph-wrap">
+					<EvalGraph whiteWins={review.positions.map(whiteWin)} labels={review.moves.map((m) => m.label)} ply={viewPly} onselect={go} />
+				</div>
 			{/if}
 		</section>
 
 		<section class="panel" aria-label="Game review">
 			{#if status === REVIEW_STATUS.DONE && review}
-				<MoveExplain move={current} {pending} evalText={pos ? evalText(pos) : ''} onshowline={showLine} />
+				<div class="explain-wrap">
+					<MoveExplain move={current} {pending} evalText={pos ? evalText(pos) : ''} onshowline={showLine} />
+				</div>
 			{:else}
 				<div class="progress card">
 					<p>
@@ -450,8 +465,8 @@
 	@media (min-width: 900px) {
 		.board-col {
 			/* Keep the board inside the viewport height on desktop. */
-			max-width: min(720px, calc(100vh - 140px));
-			max-width: min(720px, calc(100svh - 140px));
+			max-width: min(720px, calc(100vh - 240px));
+			max-width: min(720px, calc(100svh - 240px));
 		}
 	}
 
@@ -644,5 +659,91 @@
 	.error {
 		padding: 16px;
 		color: var(--danger);
+	}
+	.strip-wrap {
+		display: none;
+	}
+
+	/* Phones and portrait tablets: one column ordered like a mobile review app. */
+	@media (max-width: 899px) {
+		.review {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 8px;
+		}
+
+		.board-col,
+		.panel {
+			display: contents;
+		}
+
+		.p-top {
+			order: 1;
+		}
+
+		.board-row {
+			order: 2;
+			/* Board edge to edge. */
+			margin-left: calc(env(safe-area-inset-left, 0px) - var(--gutter));
+			margin-right: calc(env(safe-area-inset-right, 0px) - var(--gutter));
+			gap: 0;
+		}
+
+		.p-bottom {
+			order: 3;
+		}
+
+		.var-bar {
+			order: 4;
+		}
+
+		/* Explanation above the board, like mobile review apps: read it while tapping next. */
+		.explain-wrap,
+		.progress {
+			order: 0;
+		}
+
+		.explain-wrap :global(.explain) {
+			min-height: 0;
+			padding: 10px 12px;
+		}
+
+		.strip-wrap {
+			display: block;
+			order: 6;
+			min-width: 0;
+			max-width: 100%;
+		}
+
+		.graph-wrap {
+			order: 7;
+		}
+
+		.tabs {
+			order: 8;
+			margin-top: 4px;
+		}
+
+		.depth {
+			order: 9;
+		}
+
+		.nav {
+			position: fixed;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 20;
+			padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom, 0px));
+			background: var(--bg-raised);
+			border-top: 1px solid var(--border);
+			box-shadow: 0 -4px 12px rgb(0 0 0 / 0.3);
+		}
+
+		.nav button {
+			min-height: 48px;
+			background: var(--bg-hover);
+		}
 	}
 </style>

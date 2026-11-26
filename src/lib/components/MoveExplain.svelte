@@ -42,14 +42,20 @@
 			<strong style:color={meta.color}>{move.san} {PHRASE[move.label]}</strong>
 			<span class="eval">{evalText}</span>
 		</div>
-		{#if !NO_HINT.includes(move.label) && move.bestSan}
-			<p class="best">Best was <strong>{move.bestSan}</strong></p>
-		{/if}
-		{#if move.bestLine.length && move.label !== MOVE_LABEL.BOOK}
-			<div class="line">
-				<span class="muted">Engine line:</span>
-				<span class="pv">{move.bestLine.join(' ')}</span>
-				<button class="show" onclick={() => onshowline(move)}>Show line</button>
+		{@const showBest = !NO_HINT.includes(move.label) && !!move.bestSan}
+		{@const showLine = move.bestLine.length > 0 && move.label !== MOVE_LABEL.BOOK}
+		{#if showBest || showLine}
+			<div class="row2">
+				{#if showBest}
+					<p class="best">Best was <strong>{move.bestSan}</strong></p>
+				{/if}
+				{#if showLine}
+					<div class="line">
+						<span class="muted pv-label">Engine line:</span>
+						<span class="pv">{move.bestLine.join(' ')}</span>
+						<button class="show" onclick={() => onshowline(move)}>Show line</button>
+					</div>
+				{/if}
 			</div>
 		{/if}
 	{:else}
@@ -82,13 +88,21 @@
 	}
 
 
+	.row2 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px 12px;
+		margin-top: 6px;
+	}
+
 	.best {
-		margin: 8px 0 0;
+		margin: 0;
 		color: var(--accent);
 	}
 
 	.line {
-		margin-top: 8px;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -112,5 +126,16 @@
 		border-radius: 6px;
 		background: var(--bg-hover);
 		font-size: 14px;
+	}
+	/* Phones: keep the card short so the board stays on screen. Show line still plays it. */
+	@media (max-width: 899px) {
+		.pv,
+		.pv-label {
+			display: none;
+		}
+
+		.head {
+			font-size: 16px;
+		}
 	}
 </style>
