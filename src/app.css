@@ -7,6 +7,9 @@
 	--text-muted: #b6b4b1;
 	--accent: #81b64c;
 	--accent-hover: #95c869;
+	/* Button fill dark enough for white text (about 5.1:1). */
+	--btn: #4a7a22;
+	--btn-hover: #3f6a1c;
 	--danger: #fa412d;
 	--radius: 8px;
 	--gutter: 16px;
@@ -63,13 +66,13 @@ button {
 	padding: 0 18px;
 	border: 0;
 	border-radius: var(--radius);
-	background: var(--accent);
+	background: var(--btn);
 	color: #fff;
 	font-weight: 700;
 }
 
 .btn:hover {
-	background: var(--accent-hover);
+	background: var(--btn-hover);
 }
 
 .card {

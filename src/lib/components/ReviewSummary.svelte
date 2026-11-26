@@ -24,15 +24,24 @@
 	{/if}
 
 	<table>
+		<thead class="visually-hidden">
+			<tr>
+				<th scope="col">{white}</th>
+				<th scope="col">Move type</th>
+				<th scope="col">{black}</th>
+			</tr>
+		</thead>
 		<tbody>
 			{#each LABEL_ORDER as label (label)}
 				{@const meta = LABEL_META[label]}
 				<tr>
 					<td class="count" style:color={meta.color}>{review.counts.white[label]}</td>
-					<td class="name-cell">
-						<LabelIcon {label} size={28} />
-						{meta.name}
-					</td>
+					<th scope="row">
+						<span class="name-cell">
+							<LabelIcon {label} size={28} />
+							{meta.name}
+						</span>
+					</th>
 					<td class="count" style:color={meta.color}>{review.counts.black[label]}</td>
 				</tr>
 			{/each}
@@ -105,7 +114,8 @@
 		border-collapse: collapse;
 	}
 
-	td {
+	td,
+	th {
 		padding: 6px 4px;
 	}
 

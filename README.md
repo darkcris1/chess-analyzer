@@ -16,6 +16,7 @@ If it helps you, please [star the repo](https://github.com/darkcris1/chess-analy
   - `<site>/chess.com/<username>`: recent games, latest one reviewed automatically
   - `<site>/chess.com/game/live/<id>`: that game (asks once whose game it is, then remembers)
   - `<site>/https://www.chess.com/game/live/<id>` works too
+- Move sounds for moves, captures, castling, checks and promotions (mute button in the controls)
 - Reviews cached on your device, so reopening a game is instant
 - Works on phone, tablet and desktop
 

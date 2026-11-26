@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Review from '#lib/components/Review.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { storageGet, storageSet } from '#lib/cache.ts';
 	import { QUERY_PARAM, STORAGE_KEY } from '#lib/const.ts';
 
@@ -31,11 +32,18 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{g ? `${g.white.username} vs ${g.black.username} review` : 'Game review'}</title>
-</svelte:head>
+{#if g}
+	<Seo
+		title="{g.white.username} vs {g.black.username}: Chess.com game review"
+		canonicalPath="{page.url.pathname}?{QUERY_PARAM.USER}={encodeURIComponent(g.white.username.toLowerCase())}"
+		description="Move-by-move review of {g.white.username} ({g.white.rating}) vs {g.black.username} ({g.black.rating}), a {g.timeClass} game on Chess.com: brilliant moves, blunders and accuracy."
+	/>
+{:else}
+	<Seo title="Find a Chess.com game" noindex />
+{/if}
 
 {#if g}
+	<h1 class="game-h">{g.white.username} vs {g.black.username}</h1>
 	<p class="meta">
 		<a href="/u/{g.white.username.toLowerCase()}">{g.white.username}</a> vs
 		<a href="/u/{g.black.username.toLowerCase()}">{g.black.username}</a>
@@ -56,6 +64,12 @@
 {/if}
 
 <style>
+	.game-h {
+		margin: 0;
+		font-size: 20px;
+		overflow-wrap: anywhere;
+	}
+
 	.meta {
 		margin: 0 0 12px;
 		overflow-wrap: anywhere;

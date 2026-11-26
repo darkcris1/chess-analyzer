@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import Seo from '#lib/components/Seo.svelte';
 </script>
+
+<Seo title="Error {page.status}" noindex />
 
 <div class="card err">
 	<h1>{page.status}</h1>

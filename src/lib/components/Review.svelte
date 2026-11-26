@@ -28,6 +28,7 @@
 	import MoveList from './MoveList.svelte';
 	import MoveStrip from './MoveStrip.svelte';
 	import ReviewSummary from './ReviewSummary.svelte';
+	import { isMuted, playMoveSound, setMuted } from '#lib/sound.ts';
 
 	let { pgn, cacheKey, player }: { pgn: string; cacheKey?: string; player?: string } = $props();
 
@@ -257,10 +258,39 @@
 	const pending = $derived(varMove && !varMove.review ? `Analyzing ${varMove.move.san}...` : undefined);
 
 	const boardFen = $derived(varMove ? varMove.move.after : (history[viewPly - 1]?.after ?? history[0]?.before ?? 'start'));
-	const lastMove = $derived.by<[string, string] | undefined>(() => {
-		const m = varMove?.move ?? history[viewPly - 1];
-		return m ? [m.from, m.to] : undefined;
+	const shownMove = $derived<Move | undefined>(varMove?.move ?? history[viewPly - 1]);
+	const lastMove = $derived<[string, string] | undefined>(shownMove ? [shownMove.from, shownMove.to] : undefined);
+
+	// ---- Sound: play when the shown move changes, not on first load of a game ----
+
+	let soundGame: Move[] | null = null;
+	let soundFen: string | undefined;
+	let muted = $state(false);
+	$effect(() => {
+		muted = isMuted();
 	});
+
+	$effect(() => {
+		const fen = boardFen;
+		const m = shownMove;
+		const h = history;
+		untrack(() => {
+			if (h !== soundGame) {
+				soundGame = h;
+				soundFen = fen;
+				return;
+			}
+			if (fen === soundFen) return;
+			soundFen = fen;
+			if (m) playMoveSound(m);
+		});
+	});
+
+	function toggleMute() {
+		muted = !muted;
+		setMuted(muted);
+	}
+
 	const arrows = $derived.by<Arrow[]>(() => {
 		if (!current?.bestUci || current.uci === current.bestUci || current.label === MOVE_LABEL.BOOK) return [];
 		return [{ from: current.bestUci.slice(0, 2), to: current.bestUci.slice(2, 4), brush: 'green' }];
@@ -360,6 +390,16 @@
 					onclick={() => (orientation = orientation === COLOR.WHITE ? COLOR.BLACK : COLOR.WHITE)}
 					aria-label="Flip board">⇅</button
 				>
+				<button onclick={toggleMute} aria-label={muted ? 'Turn sound on' : 'Mute sound'} aria-pressed={muted}>
+					<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+						{#if muted}
+							<path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+						{:else}
+							<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+						{/if}
+					</svg>
+				</button>
 			</div>
 
 			{#if variation}
@@ -510,8 +550,9 @@
 
 	.nav {
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 6px;
+		grid-template-columns: repeat(6, 1fr);
+		/* 4px keeps six buttons >= 44px wide at 320px. */
+		gap: 4px;
 	}
 
 	.nav button,
@@ -522,6 +563,11 @@
 		border-radius: 6px;
 		background: var(--bg-raised);
 		font-size: 18px;
+	}
+
+	.nav button {
+		display: grid;
+		place-items: center;
 	}
 
 	.nav button:hover,

@@ -3,12 +3,15 @@
 	import { SOURCE_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import SearchForm from '#lib/components/SearchForm.svelte';
+	import { SITE } from '#lib/const.ts';
 
 	let { children } = $props();
 </script>
 
 <svelte:head>
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+	<meta name="theme-color" content={SITE.THEME_COLOR} />
 </svelte:head>
 
 <header class="top">

@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { SOURCE_URL } from '$app/env/public';
+	import Seo from '#lib/components/Seo.svelte';
 </script>
 
-<svelte:head>
-	<title>Credits and licenses</title>
-</svelte:head>
+<Seo
+	title="Credits and licenses"
+	description="Open-source software, assets and data behind Chess Analyzer: Stockfish, chessground, chess.js and more. Not affiliated with Chess.com."
+/>
 
 <article class="card doc">
 	<h1>Credits and licenses</h1>

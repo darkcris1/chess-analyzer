@@ -67,7 +67,8 @@ export const LOW_END_DEPTH: Depth = 12;
 export const STORAGE_KEY = {
 	PASTED_PGN: 'chess-analyzer:pgn',
 	DEPTH: 'chess-analyzer:depth',
-	LAST_USER: 'chess-analyzer:last-user'
+	LAST_USER: 'chess-analyzer:last-user',
+	MUTED: 'chess-analyzer:muted'
 } as const;
 
 export const STOCKFISH_URL = '/stockfish/stockfish.js';
@@ -94,3 +95,21 @@ export const PANEL_TAB = {
 	MOVES: 'moves'
 } as const;
 export type PanelTab = (typeof PANEL_TAB)[keyof typeof PANEL_TAB];
+
+export const SITE = {
+	NAME: 'Chess Analyzer',
+	TAGLINE: 'Free Chess.com Game Review',
+	DESCRIPTION:
+		'Free, open-source game review for your Chess.com games. Find brilliant moves, blunders, misses and accuracy with Stockfish, right in your browser.',
+	OG_IMAGE: '/og.png',
+	THEME_COLOR: '#262421'
+} as const;
+
+export const SOUND = {
+	MOVE: 'move',
+	CAPTURE: 'capture',
+	CASTLE: 'castle',
+	CHECK: 'check',
+	PROMOTE: 'promote'
+} as const;
+export type Sound = (typeof SOUND)[keyof typeof SOUND];

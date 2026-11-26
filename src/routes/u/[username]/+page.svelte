@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import GameList from '#lib/components/GameList.svelte';
 	import Review from '#lib/components/Review.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import type { GameSummary } from '#lib/chesscom.ts';
 	import { storageSet } from '#lib/cache.ts';
 	import { QUERY_PARAM, STORAGE_KEY } from '#lib/const.ts';
@@ -35,9 +36,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{data.username} game review</title>
-</svelte:head>
+<Seo
+	canonicalPath="/u/{encodeURIComponent(data.username.toLowerCase())}"
+	title="{data.username}'s Chess.com games: free game review"
+	description="Review {data.username}'s recent Chess.com games for free: brilliant moves, blunders, misses and accuracy for every move, with Stockfish."
+/>
 
 <div class="title-row">
 	<h1 class="title">{data.username}</h1>

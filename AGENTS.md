@@ -51,6 +51,8 @@ Run `bun run test` and `bun run check` before saying work is done.
 - License is GPL-3.0-or-later (chessground and Stockfish are GPL-3). Keep `LICENSE`, `/credits`, footer disclaimer and Stockfish notices intact. New deps must be GPL-3 compatible; list them on `/credits`.
 - Do not copy Chess.com assets, piece art, sounds or exact branding. App is not affiliated with Chess.com.
 - Every UI change must work on Chrome, Firefox, Safari (macOS + iOS), Edge, at 320 to 1440px wide. No horizontal scroll, tap targets >= 44px, inputs >= 16px font. Size inline SVGs with `width`/`height` attrs.
+- Every page renders `<Seo title=... description=...>` (`src/lib/components/Seo.svelte`). Private or thin pages pass `noindex`. New static pages go in `src/routes/sitemap.xml/+server.ts`.
+- Sounds are synthesized in `src/lib/sound.ts` (Web Audio). Do not add Chess.com or other copyrighted sound files.
 - Browser storage (localStorage, IndexedDB) is optional: wrap in try/catch, app must work without it.
 - Comments: 1 line, 2 max, only when the why is not obvious.
 - No em dashes in code, comments or docs.

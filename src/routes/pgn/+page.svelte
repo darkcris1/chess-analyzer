@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import Review from '#lib/components/Review.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import SearchForm from '#lib/components/SearchForm.svelte';
 	import { STORAGE_KEY } from '#lib/const.ts';
 
@@ -18,9 +19,7 @@
 	});
 </script>
 
-<svelte:head>
-	<title>PGN review</title>
-</svelte:head>
+<Seo title="Review a PGN" description="Paste any chess PGN and get a free move-by-move review with Stockfish." noindex />
 
 {#if pgn}
 	<Review {pgn} />
