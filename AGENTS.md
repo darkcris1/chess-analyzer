@@ -22,6 +22,8 @@ bun run openings # rebuild static/openings.json (lichess chess-openings, CC0)
 
 All packages live in devDependencies on purpose: adapter-bun bundles them, so `bun ./build` needs no node_modules.
 
+Adapters: `@sveltejs/adapter-bun` by default, `@sveltejs/adapter-vercel` when `VERCEL` is set (see `vite.config.ts`). Test a Vercel build locally with `VERCEL=1 bun run build` (writes `.vercel/output`, gitignored).
+
 Run `bun run test` and `bun run check` before saying work is done.
 
 ## SvelteKit 3 gotchas

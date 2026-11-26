@@ -52,6 +52,10 @@ PORT=3000 ORIGIN=https://your.domain CHESSCOM_CONTACT=you@example.com bun ./buil
 
 Copy `build/` to the server (self-contained, no `node_modules` or `package.json` needed). Behind a reverse proxy, set `PROTOCOL_HEADER=x-forwarded-proto` and `HOST_HEADER=x-forwarded-host` (or `ORIGIN`). Other runtime options: see the adapter docs.
 
+### Vercel
+
+Works out of the box: when `VERCEL` is set, `vite.config.ts` switches to `@sveltejs/adapter-vercel`, which runs the server on Vercel's Bun runtime (`bun1.4.x`, pinned in the adapter config). In Project Settings use Framework Preset **SvelteKit** and leave Build Command and Output Directory on default. Set `CHESSCOM_CONTACT` under Environment Variables.
+
 ## Configuration
 
 Env vars, set in the shell or a `.env` file (Bun loads `.env` automatically):
